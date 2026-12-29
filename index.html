@@ -36,7 +36,7 @@ html,body{height:100%;overflow:hidden;background:#070b14;font-family:-apple-syst
 .opt:disabled{opacity:.45}
 .opt.sell .cost{color:#7dffb0}
 #tip{position:fixed;z-index:7;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translateX(-50%);background:#0b1220dd;border:1px solid #fff2;padding:8px 14px;border-radius:12px;font-size:14px;font-weight:800;display:none;white-space:nowrap}
-#banner{position:fixed;z-index:7;left:0;right:0;top:36%;text-align:center;font-size:34px;font-weight:900;text-shadow:0 0 20px #ff3d6e,0 2px 8px #000;pointer-events:none;opacity:0}
+#banner{position:fixed;z-index:7;left:12px;right:12px;top:36%;text-align:center;font-size:26px;line-height:1.3;font-weight:900;text-shadow:0 0 20px #ff3d6e,0 2px 8px #000;pointer-events:none;opacity:0}
 #flash{position:fixed;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse at center,rgba(255,0,40,0) 40%,rgba(255,0,40,.55) 100%);opacity:0}
 .fl{position:fixed;z-index:5;pointer-events:none;font-weight:900;font-size:15px;color:#ffd166;text-shadow:0 1px 4px #000;transform:translate(-50%,-50%)}
 .screen{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;align-items:center;justify-content:flex-end;gap:12px;padding:24px 24px calc(env(safe-area-inset-bottom) + 34px);background:linear-gradient(rgba(7,11,20,.1) 20%,rgba(7,11,20,.9) 70%);text-align:center}
@@ -365,7 +365,7 @@ function makeZombie(model){
 function spawn(type){
   const T = ZT[type]; const model = T.models[Math.floor(Math.random()*T.models.length)];
   const z = makeZombie(model); const sc = T.scale*(type === 'boss' ? 1 : rnd(0.94,1.06));
-  const hpMul = 1 + 0.16*(G.wave - 1);
+  const hpMul = 1 + 0.25*(G.wave - 1) + 0.02*(G.wave - 1)**2;
   Object.assign(z, { type, T, hp:T.hp*hpMul, maxHp:T.hp*hpMul, d:-rnd(0,2), off:rnd(-1.1,1.1), speed:T.speed*rnd(0.92,1.08), state:'walk', burn:0, slow:0, hitT:0, deadT:0, atkT:0, groanT:rnd(2,8) });
   if(type === 'boss') z.off = 0;
   z.g.scale.setScalar(sc); z.g.rotation.set(0,0,0); z.g.visible = true; z.m.position.y = 0;
@@ -612,7 +612,7 @@ function airstrike(p){
 $('bAir').onclick = () => { if(G.state !== 'play' || G.airT > 0) return; G.aim = !G.aim; $('bAir').classList.toggle('aim', G.aim); tip(G.aim ? '폭격할 곳을 누르세요' : ''); closeMenu(); };
 $('bSpd').onclick = () => { G.speed = G.speed === 1 ? 2 : 1; $('bSpd').classList.toggle('on', G.speed === 2); $('bSpd').innerHTML = G.speed + '배<small>속도</small>'; };
 $('bWave').onclick = () => { audioStart(); startWave(); };
-$('bStart').onclick = () => { audioStart(); $('start').classList.remove('on'); resetGame(); banner('빈 자리(+)를 눌러 지으세요'); };
+$('bStart').onclick = () => { audioStart(); $('start').classList.remove('on'); resetGame(); banner('빈 자리(+)를 눌러 시설을 지으세요'); };
 $('bAgain').onclick = () => { audioStart(); $('over').classList.remove('on'); resetGame(); };
 $('bestT').textContent = G.best ? '최고 기록 ' + '★'.repeat(G.best) : '';
 
