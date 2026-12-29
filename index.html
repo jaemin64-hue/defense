@@ -119,10 +119,10 @@ const TOWERS = {
   flame: { name:'화염 분사기', desc:'가까운 적 여럿을 태움', cost:150, up:[120,200], range:[6,6.8,7.6], dps:[42,70,115], burn:[8,12,20] }
 };
 const ZT = {
-  normal: { hp:70,  speed:1.8, reward:8,   dmg:1,  scale:2.0, clip:'Zombie Shamble', ts:1.7, models:['clerk','grocer'] },
-  runner: { hp:45,  speed:3.4, reward:10,  dmg:1,  scale:1.95, clip:'Zombie Reach',   ts:2.4, models:['runner'] },
-  brute:  { hp:380, speed:1.2, reward:30,  dmg:3,  scale:2.25, clip:'Zombie Drag',    ts:1.3, models:['brute'] },
-  boss:   { hp:3200,speed:0.9, reward:200, dmg:10, scale:3.3,  clip:'Zombie Drag',    ts:0.9, models:['brute'] }
+  normal: { hp:70,  speed:1.8, reward:8,   dmg:1,  scale:2.35, clip:'Zombie Shamble', ts:1.7, models:['clerk','grocer'] },
+  runner: { hp:45,  speed:3.4, reward:10,  dmg:1,  scale:2.25, clip:'Zombie Reach',   ts:2.4, models:['runner'] },
+  brute:  { hp:380, speed:1.2, reward:30,  dmg:3,  scale:2.65, clip:'Zombie Drag',    ts:1.3, models:['brute'] },
+  boss:   { hp:3200,speed:0.9, reward:200, dmg:10, scale:3.8,  clip:'Zombie Drag',    ts:0.9, models:['brute'] }
 };
 const WAVES = [
   [['normal',8,1.5]],
@@ -185,7 +185,7 @@ const canvas = $('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, powerPreference:'high-performance' });
 let DPR = Math.min(1.75, devicePixelRatio||1); renderer.setPixelRatio(DPR);
 renderer.setSize(innerWidth, innerHeight);
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.3;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x05080f); scene.fog = new THREE.FogExp2(0x0a1220, 0.006);
 const camera = new THREE.PerspectiveCamera(42, innerWidth/innerHeight, 1, 400);
@@ -259,11 +259,11 @@ building(6.5, -36, 11, 8, '+z'); building(17, -36, 9, 8, '+z');
 // 편의점
 const store = new THREE.Group(); scene.add(store);
 { const sw = 13, sh = sw*683/2048*1.6, sd = 8;
-  const stMat = new THREE.MeshStandardMaterial({ map:stT, emissiveMap:stE, emissive:0xffffff, emissiveIntensity:1.6, roughness:0.35, metalness:0.1 });
+  const stMat = new THREE.MeshStandardMaterial({ map:stT, emissiveMap:stE, emissive:0xffffff, emissiveIntensity:0.75, roughness:0.35, metalness:0.1 });
   const body = new THREE.Mesh(new THREE.BoxGeometry(sw, sh, sd), [roofMat, roofMat, roofMat, roofMat, stMat, roofMat]); body.position.set(0, sh/2, 0); store.add(body);
   const upper = new THREE.Mesh(new THREE.BoxGeometry(sw, 9, sd), [roofMat, roofMat, roofMat, roofMat, facades[0].mat, roofMat]); upper.position.set(0, sh + 4.5, 0); store.add(upper);
   store.position.set(cx(1) + 1.5, 0, cz(-1) - C/2 - sd/2 + 1.2);
-  const sl = new THREE.PointLight(0xe8fff0, 140, 26, 1.6); sl.position.set(0, 3, sd/2 + 3); store.add(sl);
+  const sl = new THREE.PointLight(0xe8fff0, 60, 22, 1.8); sl.position.set(0, 3, sd/2 + 3); store.add(sl);
 }
 // 가로등
 const poleMat = new THREE.MeshStandardMaterial({ color:0x30343c, metalness:0.8, roughness:0.4 });
@@ -423,9 +423,9 @@ function updateZombies(dt){
 const towers = []; const padMeshes = [];
 const metalMat = new THREE.MeshStandardMaterial({ color:0x3a4048, metalness:0.9, roughness:0.35 });
 const darkMat = new THREE.MeshStandardMaterial({ color:0x15181d, metalness:0.7, roughness:0.45 });
-const sandMat = new THREE.MeshStandardMaterial({ color:0x6d6450, roughness:0.95 });
+const sandMat = new THREE.MeshStandardMaterial({ color:0x4b4535, roughness:0.95 });
 const redMat = new THREE.MeshStandardMaterial({ color:0x9a1414, metalness:0.4, roughness:0.35 });
-const lvlCol = [new THREE.Color(0.4,2.2,2.6), new THREE.Color(2.6,0.5,1.6), new THREE.Color(3,2.2,0.4)];
+const lvlCol = [new THREE.Color(0.25,1.1,1.3), new THREE.Color(1.4,0.3,0.9), new THREE.Color(1.6,1.2,0.2)];
 const padTex = tex(128,128,(x,w,h)=>{ x.strokeStyle = 'rgba(120,240,255,1)'; x.lineWidth = 6; x.setLineDash([16,10]); x.strokeRect(8,8,w-16,h-16); x.setLineDash([]); x.lineWidth = 8; x.beginPath(); x.moveTo(w/2,h/2-18); x.lineTo(w/2,h/2+18); x.moveTo(w/2-18,h/2); x.lineTo(w/2+18,h/2); x.stroke(); });
 const padMat = new THREE.MeshBasicMaterial({ map:padTex, transparent:true, opacity:0.75, blending:THREE.AdditiveBlending, depthWrite:false });
 const slabMat = new THREE.MeshStandardMaterial({ color:0x3c414b, roughness:0.6, metalness:0.2 });
@@ -439,8 +439,8 @@ const rangeFill = new THREE.Mesh(new THREE.CircleGeometry(1, 64).rotateX(-Math.P
 rangeRing.add(rangeFill); rangeRing.visible = false; rangeRing.position.y = 0.25; scene.add(rangeRing);
 function buildGun(){
   const g = new THREE.Group();
-  for(let i=0;i<10;i++){ const a = i/10*Math.PI*2; const s = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.7, 4, 8), sandMat); s.rotation.z = Math.PI/2; s.rotation.y = -a; s.position.set(Math.cos(a)*1.25, 0.45, Math.sin(a)*1.25); g.add(s);
-    if(i%2 === 0){ const s2 = s.clone(); s2.position.y = 0.95; s2.rotation.y = -a + 0.3; s2.position.set(Math.cos(a+0.3)*1.2, 0.95, Math.sin(a+0.3)*1.2); g.add(s2); } }
+  for(let i=0;i<10;i++){ const a = i/10*Math.PI*2; const s = new THREE.Mesh(new THREE.CapsuleGeometry(0.26, 0.55, 4, 8), sandMat); s.scale.set(1, 1, 0.7); s.rotation.z = Math.PI/2; s.rotation.y = -a + Math.PI/2; s.position.set(Math.cos(a)*1.2, 0.3, Math.sin(a)*1.2); g.add(s);
+    const s2 = s.clone(); s2.rotation.y = -(a+0.31) + Math.PI/2; s2.position.set(Math.cos(a+0.31)*1.16, 0.62, Math.sin(a+0.31)*1.16); g.add(s2); }
   const post = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.2, 1.3, 8), darkMat); post.position.y = 0.85; g.add(post);
   const head = new THREE.Group(); head.position.y = 1.55; g.add(head);
   const body = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.42, 1.0), metalMat); head.add(body);
@@ -619,7 +619,7 @@ $('bestT').textContent = G.best ? '최고 기록 ' + '★'.repeat(G.best) : '';
 // ================= 카메라, 효과 =================
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth/2, innerHeight/2), 0.75, 0.55, 0.7); composer.addPass(bloom);
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth/2, innerHeight/2), 0.7, 0.5, 0.82); composer.addPass(bloom);
 const grade = new ShaderPass({ uniforms:{ tDiffuse:{value:null}, uT:{value:0} }, vertexShader:`varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
   fragmentShader:`uniform sampler2D tDiffuse; uniform float uT; varying vec2 vUv; float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
   void main(){ vec4 c = texture2D(tDiffuse, vUv); float l = dot(c.rgb, vec3(.299,.587,.114)); vec3 sh = vec3(0.,.06,.1), hi = vec3(.08,.03,-.04); c.rgb += sh*(1.-l)*.5 + hi*l*.5; c.rgb = mix(vec3(l), c.rgb, 1.08);
