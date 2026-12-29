@@ -437,7 +437,7 @@ function spawn(type, pi){
   const T = ZT[type]; const model = T.models[Math.floor(Math.random()*T.models.length)];
   const z = makeZombie(model); const sc = T.scale*(type === 'boss' ? 1 : rnd(0.94,1.06));
   const d = STAGES[G.stage].diff, w = Math.max(1, G.wave);
-  const hpMul = (1 + 0.3*(w - 1) + 0.03*(w - 1)**2)*(1 + 0.18*(d - 1));
+  const hpMul = (1 + 0.36*(w - 1) + 0.04*(w - 1)**2)*(1 + 0.2*(d - 1));
   const P = PATHS[pi ?? Math.floor(Math.random()*PATHS.length)];
   Object.assign(z, { type, T, P, hp:T.hp*hpMul, maxHp:T.hp*hpMul, d:-rnd(0,2), off:rnd(-1.1,1.1), speed:T.speed*rnd(0.92,1.08), state:'walk', burn:0, hitT:0, deadT:0, atkT:0, hitStore:false, groanT:rnd(2,8) });
   if(type === 'boss') z.off = 0;
@@ -606,7 +606,7 @@ function updateWave(dt){
   G.waveT += dt;
   while(G.spawnQ.length && G.spawnQ[0].at <= G.waveT){ const q = G.spawnQ.shift(); spawn(q.type, q.pi); }
   if(!G.spawnQ.length && !enemies.some(z => z.state !== 'dead')){
-    G.waveOn = false; const bonus = 25 + G.wave*5; G.money += bonus; hud();
+    G.waveOn = false; const bonus = 20 + G.wave*4; G.money += bonus; hud();
     if(G.wave >= G.WAVES.length) setTimeout(() => endGame(true), 1200);
     else { banner('웨이브 ' + G.wave + ' 막음! +' + bonus); sfx.up(); }
   }
