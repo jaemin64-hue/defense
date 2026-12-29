@@ -160,8 +160,8 @@ const US = 3.1;   // 병사 크기
 const ZT = {
   normal: { hp:70,  speed:1.8, reward:7,   dmg:1,  scale:2.9, clip:'Zombie Shamble', ts:1.7, models:['clerk','grocer'] },
   runner: { hp:45,  speed:3.4, reward:8,   dmg:1,  scale:2.8, clip:'Zombie Reach',   ts:2.4, models:['runner'] },
-  brute:  { hp:380, speed:1.2, reward:25,  dmg:3,  scale:3.3, clip:'Zombie Drag',    ts:1.3, models:['brute'] },
-  boss:   { hp:3200,speed:0.9, reward:150, dmg:10, scale:4.6,  clip:'Zombie Drag',    ts:0.9, models:['brute'] }
+  brute:  { hp:380, speed:1.2, reward:25,  dmg:3,  scale:3.05, clip:'Zombie Drag',    ts:1.3, models:['brute'] },
+  boss:   { hp:3200,speed:0.9, reward:150, dmg:10, scale:4.3,  clip:'Zombie Drag',    ts:0.9, models:['brute'] }
 };
 function makeWaves(d, N){
   const W = [];
@@ -452,7 +452,7 @@ function spawn(type, pi){
 const _p = new THREE.Vector3(), _q = new THREE.Vector3();
 function damage(z, amt, kind){
   if(z.state === 'dead') return;
-  z.hp -= amt; z.hitT = 0.08; z.bg.visible = z.fg.visible = true;
+  z.hp -= amt; if(kind === 'bullet' || kind === 'boom') z.hitT = 0.08; z.bg.visible = z.fg.visible = true;
   if(kind === 'bullet' && Math.random() < 0.5){ const p = z.g.position; for(let i=0;i<3;i++) blood.emit(p.x+rnd(-.3,.3), rnd(1.2,2.2)*z.g.scale.y/1.45, p.z+rnd(-.3,.3), rnd(-2,2), rnd(0,2), rnd(-2,2), rnd(0.3,0.6), rnd(40,70), rnd(90,140), 0.35, 0.02, 0.03, 0.85, 6, 1); }
   if(z.hp <= 0) kill(z);
 }
@@ -772,7 +772,7 @@ function loop(now){
 }
 $('load').style.display = 'none';
 requestAnimationFrame(loop);
-window.__def = { camTarget, G, STAGES, towers, enemies, get PADS(){ return PADS; }, get PATHS(){ return PATHS; }, placeTower, upgradeTower, startWave, startStage, openMap, spawn, airstrike, Q, camera };
+window.__def = { fx:{ fire, smoke, sparks }, camTarget, G, STAGES, towers, enemies, get PADS(){ return PADS; }, get PATHS(){ return PATHS; }, placeTower, upgradeTower, startWave, startStage, openMap, spawn, airstrike, Q, camera };
 </script>
 </body>
 </html>
