@@ -365,7 +365,7 @@ function makeZombie(model){
 function spawn(type){
   const T = ZT[type]; const model = T.models[Math.floor(Math.random()*T.models.length)];
   const z = makeZombie(model); const sc = T.scale*(type === 'boss' ? 1 : rnd(0.94,1.06));
-  const hpMul = 1 + 0.25*(G.wave - 1) + 0.02*(G.wave - 1)**2;
+  const hpMul = 1 + 0.4*(G.wave - 1) + 0.045*(G.wave - 1)**2;
   Object.assign(z, { type, T, hp:T.hp*hpMul, maxHp:T.hp*hpMul, d:-rnd(0,2), off:rnd(-1.1,1.1), speed:T.speed*rnd(0.92,1.08), state:'walk', burn:0, slow:0, hitT:0, deadT:0, atkT:0, groanT:rnd(2,8) });
   if(type === 'boss') z.off = 0;
   z.g.scale.setScalar(sc); z.g.rotation.set(0,0,0); z.g.visible = true; z.m.position.y = 0;
