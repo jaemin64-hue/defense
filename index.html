@@ -304,9 +304,9 @@ const lampLights = [0,1,2,3].map(() => { const l = new THREE.PointLight(0xffc890
 const storeLight = new THREE.PointLight(0xe8fff0, 60, 22, 1.8); scene.add(storeLight);
 // 시간대, 날씨
 const ENV = {
-  day:    { bg:0x9fc3e6, fog:0xb8cfe6, fogD:0.004, env:'day', envI:0.9, hemi:[0xcfe4ff,0x6b6455,1.3], sun:[0xfff1d6,3.0], sunPos:[-25,55,22], shadow:true, exp:1.0, facEm:0.1, facCol:1.5, lamps:false, neon:0, bloom:0.22, store:0.55 },
-  sunset: { bg:0xe0956a, fog:0xc98a6a, fogD:0.005, env:'sunset', envI:1.0, hemi:[0xffc49a,0x3a2a30,1.0], sun:[0xffa060,2.4], sunPos:[-55,24,8], shadow:true, exp:1.05, facEm:0.6, facCol:1.2, lamps:true, neon:0.5, bloom:0.45, store:1 },
-  cloudy: { bg:0x8b97a6, fog:0x8f9aa8, fogD:0.007, env:'day', envI:0.55, hemi:[0xb6c2d2,0x4a4a50,1.3], sun:[0xdfe6f0,1.0], sunPos:[-20,50,10], shadow:false, exp:1.0, facEm:0.3, facCol:1.3, lamps:false, neon:0.2, bloom:0.32, store:0.8 },
+  day:    { bg:0x9fc3e6, fog:0xb8cfe6, fogD:0.0015, env:'day', envI:0.9, hemi:[0xcfe4ff,0x6b6455,1.3], sun:[0xfff1d6,3.0], sunPos:[-25,55,22], shadow:true, exp:1.0, facEm:0.1, facCol:1.5, lamps:false, neon:0, bloom:0.22, store:0.55 },
+  sunset: { bg:0xe0956a, fog:0xc98a6a, fogD:0.002, env:'sunset', envI:1.0, hemi:[0xffc49a,0x3a2a30,1.0], sun:[0xff9050,3.2], sunPos:[-55,24,8], shadow:true, exp:1.05, facEm:0.6, facCol:1.2, lamps:true, neon:0.5, bloom:0.45, store:1 },
+  cloudy: { bg:0x8b97a6, fog:0x8f9aa8, fogD:0.0035, env:'day', envI:0.55, hemi:[0xb6c2d2,0x4a4a50,1.3], sun:[0xdfe6f0,1.0], sunPos:[-20,50,10], shadow:false, exp:1.0, facEm:0.3, facCol:1.3, lamps:false, neon:0.2, bloom:0.32, store:0.8 },
   night:  { bg:0x05080f, fog:0x0a1220, fogD:0.006, env:'night', envI:0.95, hemi:[0x5a70a8,0x1a1a24,1.1], sun:[0x9fb4e8,0.9], sunPos:[-20,40,-10], shadow:false, exp:1.15, facEm:1.3, facCol:1, lamps:true, neon:1, bloom:0.7, store:1 }
 };
 let ENVC = ENV.night;
@@ -634,11 +634,11 @@ function addGear(t){
   const sp = info.spine;
   if(U.atk === 'flame'){ for(const s of [-1,1]) g.add(MM(new THREE.CylinderGeometry(0.09,0.09,0.5,12), lvl === 2 ? armor : redMetal, sp.x + s*0.1, sp.y + 0.15, sp.z - 0.27)); }
   else if(U.atk === 'ice'){ g.add(MM(new THREE.BoxGeometry(0.36,0.3,0.06), armor, sp.x, sp.y + 0.12, sp.z + 0.16)); g.add(MM(new THREE.BoxGeometry(0.3,0.35,0.16), darkMetal, sp.x, sp.y + 0.15, sp.z - 0.22)); }
-  else { g.add(MM(new THREE.BoxGeometry(0.34,0.4,0.16), darkMetal, sp.x, sp.y + 0.15, sp.z - 0.24)); g.add(MM(new THREE.CylinderGeometry(0.008,0.008,0.5,4), darkMetal, sp.x + 0.12, sp.y + 0.55, sp.z - 0.28)); g.add(MM(new THREE.SphereGeometry(0.035,8,6), gm, sp.x + 0.12, sp.y + 0.8, sp.z - 0.28)); }
+  else { g.add(MM(new THREE.BoxGeometry(0.34,0.4,0.16), darkMetal, sp.x, sp.y + 0.15, sp.z - 0.24)); g.add(MM(new THREE.CylinderGeometry(0.008,0.008,0.3,4), darkMetal, sp.x + 0.12, sp.y + 0.45, sp.z - 0.28)); g.add(MM(new THREE.SphereGeometry(0.035,8,6), gm, sp.x + 0.12, sp.y + 0.6, sp.z - 0.28)); }
   if(lvl === 2){
     const h = info.head; const band = MM(new THREE.TorusGeometry(0.16, 0.02, 8, 28), gm, h.x, h.y + 0.12, h.z); band.rotation.x = Math.PI/2; g.add(band);
     g.add(MM(new THREE.BoxGeometry(0.035, 0.1, 0.32), gm, h.x, h.y + 0.28, h.z));
-    v.model.traverse(o => { if(o.isSkinnedMesh){ o.material = o.material.clone(); o.material.emissive = new THREE.Color(U.col); o.material.emissiveIntensity = 0.14; } });
+    v.model.traverse(o => { if(o.isSkinnedMesh){ o.material = o.material.clone(); o.material.emissive = new THREE.Color(U.col); o.material.emissiveIntensity = 0.04; } });
   }
   g.traverse(o => { if(o.isMesh) o.castShadow = true; });
 }
