@@ -112,17 +112,17 @@ const BEST_KEY = 'neon-defense-best';
 const C = 4;                       // 칸 크기(m)
 const COLS = 7, ROWS = 13;
 const cx = c => (c - 3)*C, cz = r => (r - 6)*C;
-const WP = [[1,-2.6],[1,3],[5,3],[5,7],[1,7],[1,10],[3,10],[3,12.9]];   // 좀비 길(칸 좌표)
+const WP = [[3,13.2],[3,10],[1,10],[1,7],[5,7],[5,3],[1,3],[1,-1.3]];   // 좀비 길(칸 좌표): 아래에서 올라와 맨 위 편의점으로
 const PADS = [[2,1],[0,2],[3,2],[6,2],[3,4],[4,5],[6,5],[2,6],[4,8],[2,8],[0,9],[4,10],[2,11],[4,12]];
 const TOWERS = {
   gun:   { name:'경비 초소', desc:'기관총, 멀리 쏨', cost:100, up:[90,160], range:[10,11.5,13], dmg:[9,15,26], rate:[5,6,7.5] },
   flame: { name:'화염 분사기', desc:'가까운 적 여럿을 태움', cost:150, up:[120,200], range:[6,6.8,7.6], dps:[42,70,115], burn:[8,12,20] }
 };
 const ZT = {
-  normal: { hp:70,  speed:1.8, reward:8,   dmg:1,  scale:1.45, clip:'Zombie Shamble', ts:1.7, models:['clerk','grocer'] },
-  runner: { hp:45,  speed:3.4, reward:10,  dmg:1,  scale:1.4,  clip:'Zombie Reach',   ts:2.4, models:['runner'] },
-  brute:  { hp:380, speed:1.2, reward:30,  dmg:3,  scale:1.65, clip:'Zombie Drag',    ts:1.3, models:['brute'] },
-  boss:   { hp:3200,speed:0.9, reward:200, dmg:10, scale:2.5,  clip:'Zombie Drag',    ts:0.9, models:['brute'] }
+  normal: { hp:70,  speed:1.8, reward:8,   dmg:1,  scale:2.0, clip:'Zombie Shamble', ts:1.7, models:['clerk','grocer'] },
+  runner: { hp:45,  speed:3.4, reward:10,  dmg:1,  scale:1.95, clip:'Zombie Reach',   ts:2.4, models:['runner'] },
+  brute:  { hp:380, speed:1.2, reward:30,  dmg:3,  scale:2.25, clip:'Zombie Drag',    ts:1.3, models:['brute'] },
+  boss:   { hp:3200,speed:0.9, reward:200, dmg:10, scale:3.3,  clip:'Zombie Drag',    ts:0.9, models:['brute'] }
 };
 const WAVES = [
   [['normal',8,1.5]],
@@ -185,12 +185,12 @@ const canvas = $('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, powerPreference:'high-performance' });
 let DPR = Math.min(1.75, devicePixelRatio||1); renderer.setPixelRatio(DPR);
 renderer.setSize(innerWidth, innerHeight);
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.3;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x05080f); scene.fog = new THREE.FogExp2(0x0a1220, 0.006);
 const camera = new THREE.PerspectiveCamera(42, innerWidth/innerHeight, 1, 400);
-scene.add(new THREE.HemisphereLight(0x40548a, 0x0a0a12, 0.5));
-const moon = new THREE.DirectionalLight(0x8fa6dd, 0.45); moon.position.set(-20, 40, -10); scene.add(moon);
+scene.add(new THREE.HemisphereLight(0x5a70a8, 0x1a1a24, 1.1));
+const moon = new THREE.DirectionalLight(0x9fb4e8, 0.9); moon.position.set(-20, 40, -10); scene.add(moon);
 
 // ================= 자원 불러오기 =================
 const draco = new DRACOLoader(); draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
@@ -206,7 +206,7 @@ const [zClerk, zGrocer, zRunner, zBrute, car, aDiff, aNor, aRough, pDiff, pNor, 
   track(new RGBELoader().loadAsync('night.hdr'))
 ]);
 loaded = TOTAL - 1; track(Promise.resolve());
-{ hdr.mapping = THREE.EquirectangularReflectionMapping; const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromEquirectangular(hdr).texture; pm.dispose(); scene.environmentIntensity = 0.6; }
+{ hdr.mapping = THREE.EquirectangularReflectionMapping; const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromEquirectangular(hdr).texture; pm.dispose(); scene.environmentIntensity = 0.95; }
 const ZM = { clerk:zClerk, grocer:zGrocer, runner:zRunner, brute:zBrute };
 
 function tex(w,h,draw){ const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
@@ -224,10 +224,10 @@ function pathAt(d, out){ d = clamp(d, 0, PLEN); for(const s of SEG){ if(d <= s.d
 const onPath = new Set();
 for(let i=0;i<WP.length-1;i++){ const [c0,r0] = WP[i], [c1,r1] = WP[i+1]; const rs = Math.round(Math.min(r0,r1)), re = Math.round(Math.max(r0,r1)); for(let c=Math.min(c0,c1); c<=Math.max(c0,c1); c++) for(let r=rs; r<=re; r++) onPath.add(c+','+r); }
 [pDiff,pNor,pRough].forEach(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(60/3, 90/3); });
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 90), new THREE.MeshStandardMaterial({ map:pDiff, normalMap:pNor, roughnessMap:pRough, roughness:0.75, color:0x6c7080 }));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 90), new THREE.MeshStandardMaterial({ map:pDiff, normalMap:pNor, roughnessMap:pRough, roughness:0.75, color:0x9a9eaa }));
 ground.rotation.x = -Math.PI/2; ground.position.z = 4; scene.add(ground);
 [aDiff,aNor,aRough].forEach(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; });
-const asphaltMat = new THREE.MeshStandardMaterial({ map:aDiff, normalMap:aNor, roughnessMap:aRough, roughness:0.42, metalness:0.05, color:0x60646e });
+const asphaltMat = new THREE.MeshStandardMaterial({ map:aDiff, normalMap:aNor, roughnessMap:aRough, roughness:0.4, metalness:0.05, color:0x7c808a });
 const curbMat = new THREE.MeshStandardMaterial({ color:0x8a8f99, roughness:0.6 });
 for(const s of SEG){
   const len = s.l + C, w = C; const horiz = Math.abs(s.dir.x) > 0.5;
@@ -242,7 +242,7 @@ const curbI = new THREE.InstancedMesh(curbGeo, curbMat, curbs.length); { const m
 // 입구 바닥 화살표 빛
 const arrowTex = tex(128,256,(x,w,h)=>{ x.strokeStyle = 'rgba(255,80,110,1)'; x.lineWidth = 14; x.lineCap = 'round'; for(let k=0;k<3;k++){ const y = 50 + k*70; x.beginPath(); x.moveTo(24,y); x.lineTo(64,y+40); x.lineTo(104,y); x.stroke(); } });
 const arrow = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 4.8), new THREE.MeshBasicMaterial({ map:arrowTex, transparent:true, opacity:0.8, depthWrite:false, blending:THREE.AdditiveBlending }));
-arrow.rotation.x = -Math.PI/2; arrow.position.set(cx(1), 0.05, cz(-0.6)); scene.add(arrow);
+arrow.rotation.x = -Math.PI/2; arrow.rotation.z = Math.PI; arrow.position.set(cx(3), 0.05, cz(11.6)); scene.add(arrow);
 
 // ================= 건물, 편의점 =================
 const roofMat = new THREE.MeshStandardMaterial({ color:0x262a33, roughness:0.85 });
@@ -255,18 +255,16 @@ function building(x, z, w, d, faceDir){
   const m = new THREE.Mesh(new THREE.BoxGeometry(sideW[0], h, sideW[1]), mats); m.position.set(x, h/2, z); scene.add(m);
 }
 for(const side of [-1,1]){ let z = -44; while(z < 40){ const w = rnd(8,13); building(side*(16 + 4), z + w/2, w, 8, side < 0 ? '+x' : '-x'); z += w + 0.6; } }
-building(-12.5, -38, 11, 8, '+z'); building(5, -38, 14, 8, '+z'); building(16, -38, 8, 8, '+z');
+building(6.5, -36, 11, 8, '+z'); building(17, -36, 9, 8, '+z');
 // 편의점
 const store = new THREE.Group(); scene.add(store);
 { const sw = 13, sh = sw*683/2048*1.6, sd = 8;
   const stMat = new THREE.MeshStandardMaterial({ map:stT, emissiveMap:stE, emissive:0xffffff, emissiveIntensity:1.6, roughness:0.35, metalness:0.1 });
   const body = new THREE.Mesh(new THREE.BoxGeometry(sw, sh, sd), [roofMat, roofMat, roofMat, roofMat, stMat, roofMat]); body.position.set(0, sh/2, 0); store.add(body);
   const upper = new THREE.Mesh(new THREE.BoxGeometry(sw, 9, sd), [roofMat, roofMat, roofMat, roofMat, facades[0].mat, roofMat]); upper.position.set(0, sh + 4.5, 0); store.add(upper);
-  store.position.set(cx(3), 0, cz(12) + C/2 + sd/2 + 0.4);
+  store.position.set(cx(1) + 1.5, 0, cz(-1) - C/2 - sd/2 + 1.2);
   const sl = new THREE.PointLight(0xe8fff0, 140, 26, 1.6); sl.position.set(0, 3, sd/2 + 3); store.add(sl);
-  building(-12, store.position.z, 10, 8, '+z'); building(12.5, store.position.z, 11, 8, '+z');
 }
-const storeFront = new THREE.Vector3(cx(3), 0, cz(12) + C/2);
 // 가로등
 const poleMat = new THREE.MeshStandardMaterial({ color:0x30343c, metalness:0.8, roughness:0.4 });
 const lampHeadMat = new THREE.MeshBasicMaterial({ color:new THREE.Color(4,3.2,2.2), toneMapped:false });
@@ -468,8 +466,8 @@ function buildFlame(){
 }
 function placeTower(pad, kind){
   const T = TOWERS[kind]; if(G.money < T.cost || pad.tower) return false;
-  G.money -= T.cost; const v = kind === 'gun' ? buildGun() : buildFlame(); v.g.position.set(cx(pad.c), 0.2, cz(pad.r)); v.head.rotation.y = Math.PI; scene.add(v.g);
-  const blob = new THREE.Mesh(blobGeo, blobMat); blob.scale.setScalar(3.4); blob.position.y = 0.03; v.g.add(blob);
+  G.money -= T.cost; const v = kind === 'gun' ? buildGun() : buildFlame(); v.g.position.set(cx(pad.c), 0.2, cz(pad.r)); v.g.scale.setScalar(1.3); v.head.rotation.y = Math.PI; scene.add(v.g);
+  const blob = new THREE.Mesh(blobGeo, blobMat); blob.scale.setScalar(2.8); blob.position.y = 0.03; v.g.add(blob);
   const t = { kind, T, lvl:0, spent:T.cost, pad, v, cd:0, target:null, firing:0 };
   pad.tower = t; pad.m.visible = false; towers.push(t);
   for(let i=0;i<30;i++) smoke.emit(v.g.position.x+rnd(-1.5,1.5), 0.3, v.g.position.z+rnd(-1.5,1.5), rnd(-2,2), rnd(0.5,2), rnd(-2,2), rnd(0.6,1.2), 80, 260, 0.35, 0.33, 0.3, 0.6, 0, 2);
@@ -635,7 +633,7 @@ function fitCamera(){
 }
 function resize(){ renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth/innerHeight; fitCamera(); camera.updateProjectionMatrix(); allPS.forEach(p => p.mat.uniforms.uScale.value = renderer.getPixelRatio()*innerHeight*0.0016*2.2); }
 addEventListener('resize', resize); resize();
-const camTarget = new THREE.Vector3(0, 0, 3.5);
+const camTarget = new THREE.Vector3(0, 0, -1.5);
 // 품질 자동 조절
 const Q = { fps:60, acc:0, n:0, low:0 };
 function quality(dt){ Q.acc += dt; Q.n++; if(Q.acc >= 1){ Q.fps = Q.n/Q.acc; Q.acc = 0; Q.n = 0; if(!HQ && Q.fps < 30){ if(++Q.low >= 3 && DPR > 1){ DPR = 1; renderer.setPixelRatio(1); resize(); Q.low = 0; } } else Q.low = 0; } }
